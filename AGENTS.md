@@ -14,6 +14,7 @@ notifies listeners. Row-level locking, no snapshots.
 |---|---|
 | `docs/spec/` | What Hamon guarantees, with stable requirement ids (`HMN-<AREA>-<NNN>`). Written following `docs/spec/STYLE.md` |
 | `docs/guide/` | User guide, compiled as doctests |
+| `docs/decisions/` | Decision records (ADRs): why the rules and designs are what they are. See its `README.md` |
 | `hamondb/tests/scenarios/` | Scenario harness: `events.json` + expected final state + expected listener log |
 | `CONTRIBUTING.md` | Conventions and the issue workflow, for humans. This file is the agent version. |
 
@@ -76,6 +77,10 @@ session, or with an `/implement` comment on an issue in `status: ready`.
 4. Before opening the PR, check:
    - the spec in `docs/spec/` describes the new behaviour
    - the `OPEN(HMN-…, #N)` marker is removed, if this resolves a spec question
+   - no accepted ADR in `docs/decisions/` is contradicted. Otherwise the PR
+     adds a superseding ADR and marks the old one `Superseded by NNNN`, which
+     requires a maintainer decision that says so. Accepted ADRs are never
+     otherwise edited
    - a test pins the behaviour
    - `cargo test --workspace` passes
 5. Open the PR with `Fixes #N` in the description, for exactly one issue.
