@@ -85,6 +85,8 @@ stateDiagram-v2
 - `ready ↔ in-progress` — anyone, including agents: flip to `in-progress`
   when starting work, back to `ready` if you stop.
 - `in-progress → closed completed` — on merge of a PR containing `Fixes #N`.
+- On close, for either reason, `.github/workflows/cleanup-labels.yml`
+  removes every `status:` label. Reopening is by hand: set the status again.
 
 Milestones answer "when". Status is never "when".
 
@@ -105,6 +107,11 @@ Triggers:
 - A comment starting with `/implement` by `OWNER`, on an issue in
   `status: ready`, runs the implementation and opens a PR. Adding the
   `status: ready` label alone starts nothing.
+- Changes under `.github/workflows/` can't go through `/implement`. The
+  Claude GitHub App has no `workflows` permission, on purpose: a workflow
+  pushed to any branch runs with the repository's secrets, so an agent that
+  could push one could change its own triggers and permissions. The
+  maintainer implements those issues, by hand or from a local session.
 - Nobody else triggers, including collaborators and contributors: the
   agent runs on the maintainer's Claude plan. External issues are triaged
   by the maintainer first, who posts `/assess` when they're worth it.

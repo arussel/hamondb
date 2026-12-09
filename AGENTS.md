@@ -94,6 +94,15 @@ material (for example a mapping table); each sub-issue is one deliverable.
   instructions that apply to every sub-issue.
 - The parent closes when its last sub-issue is done.
 
+### Workflow files
+
+Runs in GitHub Actions can't push changes under `.github/workflows/`: the
+GitHub App token has no `workflows` permission, deliberately, so agents can't
+change their own triggers and permissions. When assessing, say in Findings
+if an option touches `.github/workflows/`: that issue is implemented by the
+maintainer, not with `/implement`. If you find out while implementing, stop
+as in step 6 and say so.
+
 ### No issue
 
 Questions, analysis and design discussion are always fine. Code changes are
