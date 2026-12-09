@@ -1,0 +1,28 @@
+# Closed issues carry no `status:` label (CONTRIBUTING.md). GitHub closes an
+# issue when a PR with `Fixes #N` merges, but leaves its labels, so this
+# removes every `status:` label on close, whatever the close reason.
+# No Claude involved: plain gh with the workflow's own token.
+name: Clean up status labels
+
+on:
+  issues:
+    types: [closed]
+
+permissions:
+  issues: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Remove status labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          jq -r '.issue.labels[].name | select(startswith("status: "))' "$GITHUB_EVENT_PATH" |
+          while IFS= read -r label; do
+            gh issue edit "$NUMBER" --remove-label "$label"
+          done
