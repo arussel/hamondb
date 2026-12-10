@@ -26,7 +26,10 @@ an issue body) is not a trigger.
    `OPEN(HMN-…, #N)` marker that points at it.
 3. **Read the code.** Every claim about behaviour cites `file:line` on the
    commit you assessed.
-4. **Find the tests** that pin the behaviour today, or establish that none do.
+4. **Read the decision records** in `docs/decisions/` and note the accepted
+   ones the issue touches. An option that contradicts one says so
+   ("supersedes ADR-NNNN"); only the maintainer's decision can do that.
+5. **Find the tests** that pin the behaviour today, or establish that none do.
 
 ## How far to investigate
 
@@ -61,6 +64,8 @@ differently from how it is written, say so here.>
 - **Spec:** HMN-<AREA>-<NNN> in `docs/spec/<file>.md` — <what it says, or
   "not covered">
 - **Tests:** `path/test.rs` / scenario `<name>` — <what it pins>, or "none"
+- **Decisions:** ADR-NNNN in `docs/decisions/` — <how it constrains the
+  options>, or "none"
 
 ### Findings
 <What you verified and how: code read, repro run (with link), measurement.
