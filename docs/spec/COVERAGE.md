@@ -20,12 +20,12 @@ Legend:
 
 | ID              | Status | Tests                                                                | Code |
 |-----------------|--------|----------------------------------------------------------------------|------|
-| HMN-SCHEMA-001  | partial | `T hamondb-macro/tests/compile_fail/` — covers only `#[skip]` combos | |
+| HMN-SCHEMA-001  | partial | `T hamondb-macro/tests/compile_fail/` — covers only `#[skip]` combos | `hamondb-macro/src/table.rs:38-46,131-145` (primary-key parsing) |
 | HMN-SCHEMA-002  | partial | `M hamon_macro_tests::test` (u64 PK)                                 | |
-| HMN-SCHEMA-003  | none   | No test asserts "two `#[primary_key]` is a compile error"            | |
+| HMN-SCHEMA-003  | none   | No test asserts "two `#[primary_key]` is a compile error"            | `hamondb-macro/src/table.rs:42-45` (each `#[primary_key]` overwrites `pk_type_opt` / `extractor_column_opt`; no second-key check); composite keys: tuple `IntoPrimaryKey` impls in `table.rs` |
 | HMN-SCHEMA-004  | covered | `M hamon_macro_tests::test` (VAL_IDX, THREE_VAL, etc. constants used) | |
-| HMN-SCHEMA-005  | none   | No test asserts column id stability                                  | |
-| HMN-SCHEMA-006  | covered | `M hamon_macro_tests::test` (`#[skip] ignored_field` present on row, no column handle used) | |
+| HMN-SCHEMA-005  | none   | No test asserts column id stability                                  | `hamondb-macro/src/table.rs:97-98` |
+| HMN-SCHEMA-006  | covered | `M hamon_macro_tests::test` (`#[skip] ignored_field` present on row, no column handle used) | registry field `regular_columns` |
 | HMN-SCHEMA-007  | covered | `T compile_fail/skip_and_primary_key.rs`, `skip_and_index.rs`, `skip_and_computed.rs` | |
 | HMN-SCHEMA-008  | covered | `M hamon_macro_tests::test` (`VAL_IDX` + `lookup_index`)             | |
 | HMN-SCHEMA-009  | none   | No test asserts "wrong value type at `lookup_index` is a compile error" | |
@@ -33,11 +33,11 @@ Legend:
 | HMN-SCHEMA-011  | covered | `M hamon_macro_tests::test` (initial `three_val = "bar"`, read back `"foofoobar"`) | |
 | HMN-SCHEMA-012  | partial | `M hamon_macro_tests::test` exercises `#[computed(DEP)]` positive path; no negative test for undeclared-dep panic | |
 | HMN-SCHEMA-013  | covered | `L builder::test::test_order_computed_columns_cycle`                 | |
-| HMN-SCHEMA-014  | covered | `M hamon_macro_tests::test` (`slot!(pub MYSLOT: u64);` + set/get)    | |
+| HMN-SCHEMA-014  | covered | `M hamon_macro_tests::test` (`slot!(pub MYSLOT: u64);` + set/get)    | name string is `concat!(module_path!(), "::", "NAME")` |
 | HMN-SCHEMA-015  | covered | `M hamon_macro_tests::test` (`resource!(pub MY_RESOURCE: String);`)  | |
 | HMN-SCHEMA-016  | none   | No test asserts "double register panics"                             | |
 | HMN-SCHEMA-017  | none   | No test asserts "register_listener before register_table panics"     | |
-| HMN-SCHEMA-018  | partial | Slot writes work (`M`), but no test exercises listener-on-SlotRow    | |
+| HMN-SCHEMA-018  | partial | Slot writes work (`M`), but no test exercises listener-on-SlotRow    | stored as `SlotRow<M, V>` with primary key `()`; `set_slot` is `update`, `hamondb/src/hamon_core.rs:512` |
 
 ## Computed columns
 
