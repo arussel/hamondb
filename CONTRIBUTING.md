@@ -108,6 +108,12 @@ Triggers:
   `status: ready`, runs the implementation and opens a PR (on a `parent`
   issue: creates its sub-issues instead). Adding the
   `status: ready` label alone starts nothing.
+- A **Request changes** review by `OWNER` on a PR authored by `claude[bot]`
+  reworks it: the agent reads your review and inline comments, applies them,
+  runs the tests, pushes to the same branch and replies point by point. If the
+  feedback contradicts the decision or needs a new one, it only comments;
+  decide on the issue, then request changes again. It can't rework a PR that
+  touches `.github/workflows/`. Other PRs are fixed by their author.
 - Changes under `.github/workflows/` can't go through `/implement`. The
   Claude GitHub App has no `workflows` permission, on purpose: a workflow
   pushed to any branch runs with the repository's secrets, so an agent that
