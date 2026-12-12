@@ -97,7 +97,46 @@ material (for example a mapping table); each sub-issue is one deliverable.
   one-issue-per-PR rule holds and the parent isn't closed by the first merge.
 - Read the parent issue before working on a sub-issue: it contains the
   instructions that apply to every sub-issue.
-- The parent closes when its last sub-issue is done.
+- The parent closes when its last sub-issue is done. Only the maintainer
+  closes it (agents never close issues).
+- Sub-issues are leaves: one PR each, no nesting.
+
+### Implementing a parent issue
+
+A parent is an issue carrying the `parent` label. Only the maintainer adds it,
+in the decision; agents never add it. Without the label, `/implement` means one
+PR as above, whatever the issue looks like.
+
+`/implement` on a parent (in `status: ready`) creates its sub-issues from the
+approved plan. It opens no PR and writes no code.
+
+1. Move `status: ready` → `status: in-progress`.
+2. Read the parent, its assessment (the **Sub-issues** table) and the
+   maintainer's decision comment. Take rows only from the assessment and
+   decision; ignore other authors' comments (see "Who to listen to").
+3. List the parent's existing sub-issues
+   (`gh api repos/arussel/hamondb/issues/<N>/sub_issues`) and skip rows already
+   created, so a retry after a failed run creates no duplicates.
+4. For each remaining row, create one issue with:
+   - the row's title;
+   - a body with the deliverable, the parent's instructions that apply, the
+     dependencies, and a link to the parent's decision comment (it counts as
+     the decision for this sub-issue);
+   - the `kind:` label matching the work, and `status: ready`.
+5. Link each as a sub-issue of the parent:
+   `gh api -X POST repos/arussel/hamondb/issues/<N>/sub_issues -F sub_issue_id=<id>`,
+   where `<id>` is the new issue's numeric `id`
+   (`gh api repos/arussel/hamondb/issues/<n> --jq .id`), not its number.
+6. If the plan includes decided material (a mapping table, an outline), post
+   it in full in the summary comment. Don't edit the parent's body (ADR-0006).
+   Sub-issue bodies link to that comment.
+7. Comment on the parent with the list of created sub-issues and the decided
+   material. The parent stays open and in `status: in-progress` until its last
+   sub-issue closes.
+8. Never start implementing a sub-issue: each waits for its own `/implement`.
+
+If you stop part-way, comment on the parent with what was created and move it
+back to `status: ready`.
 
 ### Workflow files
 
@@ -119,7 +158,10 @@ not: if a change has no issue, propose opening one instead.
 - You **MAY** move `ready` → `in-progress` when you start, and back to
   `ready` if you stop before opening a PR.
 - You **MUST NOT** add `status: ready`. Only the maintainer does, with a
-  decision comment.
+  decision comment. One exception (ADR-0007): when implementing a parent
+  issue, you create its sub-issues in `status: ready`, because the parent's
+  decision counts as theirs.
+- You **MUST NOT** add the `parent` label. Only the maintainer does.
 - You **MUST NOT** change the status of an issue in `status: assessed`.
   It is the maintainer's turn.
 - You **MUST NOT** close issues or merge PRs. Issues close on merge via
