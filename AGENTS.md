@@ -124,7 +124,8 @@ approved plan. It opens no PR and writes no code.
      the decision for this sub-issue);
    - the `kind:` label matching the work, and `status: ready`.
 5. Link each as a sub-issue of the parent:
-   `gh api -X POST repos/arussel/hamondb/issues/<N>/sub_issues -F sub_issue_id=<id>`,
+   `gh api repos/arussel/hamondb/issues/<N>/sub_issues -X POST -F sub_issue_id=<id>`
+   (path first: the automated run's permission matches only that order),
    where `<id>` is the new issue's numeric `id`
    (`gh api repos/arussel/hamondb/issues/<n> --jq .id`), not its number.
 6. If the plan includes decided material (a mapping table, an outline), post

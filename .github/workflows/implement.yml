@@ -1,7 +1,12 @@
-# Implements an issue (AGENTS.md, "Implementing an issue") without a local
-# session. Trigger: a comment starting with /implement from the maintainer,
-# on an issue in `status: ready`. The maintainer chooses when plan usage is
-# spent; the label alone starts nothing.
+# Implements an issue without a local session. Trigger: a comment starting
+# with /implement from the maintainer, on an issue in `status: ready`. The
+# maintainer chooses when plan usage is spent; the label alone starts nothing.
+#
+# Two paths, chosen by the runner from the `parent` label, never by the model:
+# - no label: one branch and one PR (AGENTS.md, "Implementing an issue");
+# - `parent`: create the sub-issues from the approved plan (AGENTS.md,
+#   "Implementing a parent issue"). That step has no git and no gh pr create,
+#   so it can't open a PR, and skips the Rust toolchain.
 name: Implement issue
 
 on:
@@ -32,11 +37,16 @@ jobs:
           fetch-depth: 1
       # Pinned: the compile-fail tests compare compiler output, which changes
       # between Rust releases. Bump together with the .stderr files.
-      - uses: dtolnay/rust-toolchain@master
+      - if: ${{ !contains(github.event.issue.labels.*.name, 'parent') }}
+        uses: dtolnay/rust-toolchain@master
         with:
           toolchain: 1.98.1
-      - uses: Swatinem/rust-cache@v2
-      - uses: anthropics/claude-code-action@v1
+      - if: ${{ !contains(github.event.issue.labels.*.name, 'parent') }}
+        uses: Swatinem/rust-cache@v2
+
+      - name: Implement (one PR)
+        if: ${{ !contains(github.event.issue.labels.*.name, 'parent') }}
+        uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
@@ -56,3 +66,31 @@ jobs:
           claude_args: >-
             --max-turns 200
             --allowedTools "Read,Glob,Grep,Write,Edit,Bash(cargo:*),Bash(git:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh issue edit:*),Bash(gh pr create:*),Bash(gh api repos/${{ github.repository }}/issues:*)"
+
+      - name: Create sub-issues (parent)
+        if: ${{ contains(github.event.issue.labels.*.name, 'parent') }}
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Issue #${{ github.event.issue.number }} in ${{ github.repository }} is a parent
+            issue. Create its sub-issues from the approved plan.
+
+            Follow AGENTS.md, section "Implementing a parent issue", exactly.
+            Take rows only from the assessment's Sub-issues table and the
+            decision comment from `arussel` (author_association OWNER); read
+            the thread with `gh api repos/${{ github.repository }}/issues/<N>/comments`.
+            Open no PR and write no code.
+
+            Your gh api permission only matches commands whose first argument
+            is the path, so always put the path first and the flags after it:
+            - list existing sub-issues first and skip rows already created:
+              `gh api repos/${{ github.repository }}/issues/<N>/sub_issues`
+            - create: `gh api repos/${{ github.repository }}/issues -X POST -f title=… -f body=… -f 'labels[]=kind: …' -f 'labels[]=status: ready'`
+            - get the numeric id (not the number): `gh api repos/${{ github.repository }}/issues/<n> --jq .id`
+            - link: `gh api repos/${{ github.repository }}/issues/<N>/sub_issues -X POST -F sub_issue_id=<id>`
+            If you stop part-way, comment on the parent with what was created
+            and move it back to `status: ready`.
+          claude_args: >-
+            --max-turns 100
+            --allowedTools "Read,Glob,Grep,Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh issue edit:*),Bash(gh api repos/${{ github.repository }}/issues:*)"
