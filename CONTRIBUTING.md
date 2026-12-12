@@ -105,7 +105,8 @@ Triggers:
 - A comment starting with `/assess` by the maintainer runs an assessment
   (or re-assessment).
 - A comment starting with `/implement` by `OWNER`, on an issue in
-  `status: ready`, runs the implementation and opens a PR. Adding the
+  `status: ready`, runs the implementation and opens a PR (on a `parent`
+  issue: creates its sub-issues instead). Adding the
   `status: ready` label alone starts nothing.
 - Changes under `.github/workflows/` can't go through `/implement`. The
   Claude GitHub App has no `workflows` permission, on purpose: a workflow
@@ -134,7 +135,15 @@ the old one, on the maintainer's decision.
 - The PR description contains `Fixes #N` for the issue it closes.
 - Work that needs several PRs is a parent issue with one GitHub sub-issue per
   PR. Each PR fixes its sub-issue (`Fixes #<sub-issue>`), never the parent; the
-  parent closes when its last sub-issue is done.
+  parent closes when its last sub-issue is done, closed by the maintainer.
+  Sub-issues are leaves: one PR each, no nesting.
+- A parent carries the `parent` label, added by the maintainer in the
+  decision. `/implement` on a parent opens no PR: the agent creates one
+  sub-issue per row of the approved plan, in `status: ready`, linked as
+  sub-issues of the parent, and comments on the parent with the list and any
+  decided material (the parent body is not edited). The parent stays
+  `status: in-progress`. Each sub-issue then waits for its own `/implement`.
+  Without the `parent` label, `/implement` means one PR.
 - If the PR resolves a spec question, remove the `OPEN(HMN-…, #N)` marker
   in the same PR.
 - CI runs `cargo test --workspace` on every PR (not yet wired up, coming

@@ -55,3 +55,4 @@ documents that state the resulting rules instead of copying them.
 | [0004](0004-pin-the-rust-toolchain.md) | CI and agent runs pin the Rust toolchain |
 | [0005](0005-agent-cannot-change-workflows.md) | The agent can't change `.github/workflows/` |
 | [0006](0006-assessment-is-a-comment.md) | An assessment is a comment, not an edit of the issue body |
+| [0007](0007-implement-on-a-parent-creates-sub-issues.md) | `/implement` on a `parent` issue creates its sub-issues in `status: ready` |

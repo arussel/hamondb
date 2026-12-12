@@ -59,6 +59,10 @@ nothing; write "none" where a section is empty.
 <The problem in your own words, 2–5 sentences. If you read the issue
 differently from how it is written, say so here.>
 
+### Shape
+<`Shape: single PR` or `Shape: parent (N sub-issues)`, with the reason. See
+"Shape" below.>
+
 ### Evidence
 - **Code:** `path/file.rs:LINE` — <what it shows>
 - **Spec:** HMN-<AREA>-<NNN> in `docs/spec/<file>.md` — <what it says, or
@@ -104,10 +108,19 @@ _Assessed at `<short sha>` on `main` by <agent> (<model>)._
   Preference is what you think.
 - Spec wording in an option follows `docs/spec/STYLE.md`.
 
+## Shape
+
+Every assessment states `Shape: single PR` or `Shape: parent (N sub-issues)`
+and why. Sizing rule: several independently reviewable deliverables, or too
+big to review in one sitting → parent; otherwise single PR. Your call is a
+recommendation: the maintainer confirms a parent by adding the `parent` label
+in the decision. Agents never add it. Sub-issues are leaves: one PR each, no
+nesting.
+
 ## Parent issues
 
 A parent issue (one with, or meant to have, sub-issues) is assessed as a
-plan, not a fix. Keep Problem, Evidence and Findings. Replace Options,
+plan, not a fix. Keep Problem, Shape, Evidence and Findings. Replace Options,
 Preference and Done when with:
 
 ```markdown
@@ -130,8 +143,9 @@ not a sample.>
 …
 ```
 
-Don't create the sub-issues. They are created after the maintainer's
-decision, in `status: ready`.
+Don't create the sub-issues. After the maintainer's decision adds the
+`parent` label, `/implement` creates them in `status: ready`
+(`AGENTS.md`, "Implementing a parent issue").
 
 ## Re-assessment
 
