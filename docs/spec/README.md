@@ -26,7 +26,7 @@ below.
 
 | Chapter | Answers |
 |---|---|
-| 01 Tables and keys | How do I declare a table, its key, columns and indexes? What are slots and resources? (not yet rewritten, see [`schema.md`](schema.md)) |
+| 01 Tables and keys | How do I declare a table, its key, columns and indexes? What are slots and resources? [Read](01-tables-and-keys.md) |
 | 02 Reading and writing | What do insert / get / update / replace / delete / upsert / lookups do, and what do they return? (not yet rewritten, see [`errors.md`](errors.md), [`reactivity.md`](reactivity.md), [`locking.md`](locking.md)) |
 | 03 Computed columns | How are derived values declared, when are they recomputed, and what may they read? (not yet rewritten, see [`computed.md`](computed.md)) |
 | 04 Reacting to changes | When does a listener fire, with what, and in what order? (not yet rewritten, see [`reactivity.md`](reactivity.md)) |
