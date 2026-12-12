@@ -94,7 +94,7 @@ Milestones answer "when". Status is never "when".
 
 Assessments and implementations are written by an AI agent following
 [AGENTS.md](./AGENTS.md), in practice Claude Code. It runs in GitHub
-Actions (`.github/workflows/assess.yml`, `implement.yml`) on the
+Actions (`.github/workflows/assess.yml`, `implement.yml`, `rework.yml`) on the
 maintainer's Claude subscription, and posts as the Claude GitHub App, so
 its comments are never authored by the maintainer.
 
